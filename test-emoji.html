@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست ایموجی</title>
+    <style>
+        * {
+            font-family: 'Vazir', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif;
+        }
+        body {
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .result {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            min-height: 40px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .emoji-picker {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .emoji-btn {
+            font-size: 24px;
+            padding: 8px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .emoji-btn:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 تست پشتیبانی از ایموجی</h1>
+    
+    <div class="test-box">
+        <h2>تست Input</h2>
+        <input 
+            type="text" 
+            id="input1" 
+            placeholder="اینجا تایپ کنید... 😊"
+            lang="fa"
+            dir="auto"
+        >
+        <div class="result" id="result1">نتیجه اینجا نمایش داده می‌شود</div>
+    </div>
+
+    <div class="test-box">
+        <h2>تست Textarea</h2>
+        <textarea 
+            id="textarea1" 
+            placeholder="متن طولانی با ایموجی... 💭"
+            lang="fa"
+            dir="auto"
+        ></textarea>
+        <div class="result" id="result2">نتیجه اینجا نمایش داده می‌شود</div>
+    </div>
+
+    <div class="test-box">
+        <h2>انتخاب سریع ایموجی</h2>
+        <div class="emoji-picker">
+            <button class="emoji-btn" onclick="addEmoji('😊')">😊</button>
+            <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+            <button class="emoji-btn" onclick="addEmoji('👍')">👍</button>
+            <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+            <button class="emoji-btn" onclick="addEmoji('🔥')">🔥</button>
+            <button class="emoji-btn" onclick="addEmoji('💯')">💯</button>
+            <button class="emoji-btn" onclick="addEmoji('🚀')">🚀</button>
+            <button class="emoji-btn" onclick="addEmoji('💻')">💻</button>
+            <button class="emoji-btn" onclick="addEmoji('📚')">📚</button>
+            <button class="emoji-btn" onclick="addEmoji('☕')">☕</button>
+        </div>
+    </div>
+
+    <div class="test-box">
+        <h2>تست API</h2>
+        <button onclick="testAPI()" style="padding: 12px 24px; background: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">
+            ارسال تست به API
+        </button>
+        <div class="result" id="apiResult" style="margin-top: 12px;">نتیجه API اینجا نمایش داده می‌شود</div>
+    </div>
+
+    <script>
+        const input1 = document.getElementById('input1');
+        const textarea1 = document.getElementById('textarea1');
+        const result1 = document.getElementById('result1');
+        const result2 = document.getElementById('result2');
+
+        input1.addEventListener('input', (e) => {
+            result1.textContent = e.target.value || 'نتیجه اینجا نمایش داده می‌شود';
+        });
+
+        textarea1.addEventListener('input', (e) => {
+            result2.textContent = e.target.value || 'نتیجه اینجا نمایش داده می‌شود';
+        });
+
+        function addEmoji(emoji) {
+            const activeElement = document.activeElement;
+            if (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA') {
+                const start = activeElement.selectionStart;
+                const end = activeElement.selectionEnd;
+                const text = activeElement.value;
+                activeElement.value = text.substring(0, start) + emoji + text.substring(end);
+                activeElement.focus();
+                activeElement.selectionStart = activeElement.selectionEnd = start + emoji.length;
+                activeElement.dispatchEvent(new Event('input'));
+            } else {
+                alert('لطفاً ابتدا روی یک فیلد کلیک کنید');
+            }
+        }
+
+        async function testAPI() {
+            const apiResult = document.getElementById('apiResult');
+            const testData = {
+                text: 'سلام! 👋 این یک تست است 😊🎉💻',
+                emoji: '🚀',
+                mixed: 'فارسی + English + 123 + 😎'
+            };
+
+            apiResult.textContent = 'در حال ارسال...';
+
+            try {
+                // تست با console.log
+                console.log('Test Data:', testData);
+                
+                // نمایش نتیجه
+                apiResult.innerHTML = `
+                    <strong>داده ارسالی:</strong><br>
+                    ${JSON.stringify(testData, null, 2)}<br><br>
+                    <strong>طول رشته:</strong> ${testData.text.length}<br>
+                    <strong>کدهای کاراکتر:</strong> ${Array.from(testData.text).map(c => c.codePointAt(0)).join(', ')}
+                `;
+            } catch (error) {
+                apiResult.textContent = 'خطا: ' + error.message;
+            }
+        }
+
+        // نمایش اطلاعات مرورگر
+        console.log('Browser:', navigator.userAgent);
+        console.log('Charset:', document.characterSet);
+        console.log('Language:', navigator.language);
+    </script>
+</body>
+</html>

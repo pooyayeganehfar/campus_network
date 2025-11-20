@@ -26,6 +26,13 @@ export async function GET() {
         location: true,
         interests: true,
         joinedAt: true,
+        _count: {
+          select: {
+            posts: true,
+            likes: true,
+            connections: true,
+          }
+        }
       },
     });
 

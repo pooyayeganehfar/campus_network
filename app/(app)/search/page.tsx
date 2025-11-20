@@ -14,15 +14,18 @@ export default function SearchPage() {
   const { data: connections } = useSWR('/api/connections', fetcher);
 
   return (
-    <div className="min-h-screen bg-white pb-32">
+    <div className="min-h-screen bg-white dark:bg-gray-900 pb-32">
       {/* Search Bar */}
-      <div className="px-6 py-6 sticky top-0 bg-white z-10 border-b border-gray-100">
+      <div className="px-6 py-6 sticky top-0 bg-white dark:bg-gray-900 z-10 border-b border-gray-100 dark:border-gray-800">
         <div className="relative">
-          <SearchSearchNormalLinear size={20} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <SearchSearchNormalLinear size={20} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
           <input
             type="text"
             placeholder="جستجوی پست‌ها، افراد، موضوعات..."
-            className="w-full bg-gray-50 rounded-2xl px-4 py-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-gray-200 border border-gray-200"
+            className="w-full bg-gray-50 dark:bg-gray-800 rounded-2xl px-4 py-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 border border-gray-200 dark:border-gray-700 dark:text-white"
+            lang="fa"
+            dir="auto"
+            autoComplete="off"
           />
         </div>
       </div>
@@ -84,6 +87,8 @@ export default function SearchPage() {
               key={post.id} 
               post={post} 
               currentUserId={(session?.user as any)?.id}
+              onPostDeleted={() => mutate()}
+              onPostUpdated={() => mutate()}
             />
           ))
         )}

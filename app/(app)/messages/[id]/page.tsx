@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowArrowLeftLinear, EssetionalAddBold, ArrowArrowUpLinear, VideoAudioImageMicrophoneLinear, SettingsMoreLinear } from "react-icons-sax";
+import { ArrowArrowLeftLinear, EssetionalAddBold, ArrowArrowUpLinear, VideoAudioImageMicrophoneBold, SettingsMoreBold } from "react-icons-sax";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -66,21 +66,21 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-white">
+    <div className="flex flex-col h-screen bg-white dark:bg-gray-900">
       {/* Header */}
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-200 bg-white">
-        <Link href="/messages" className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
-          <ArrowArrowLeftLinear size={24} className="text-gray-700" />
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+        <Link href="/messages" className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+          <ArrowArrowLeftLinear size={24} className="text-gray-700 dark:text-white" />
         </Link>
         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-pink-400 flex items-center justify-center text-white font-bold text-lg">
           {otherUser?.name?.[0] || "?"}
         </div>
         <div className="flex-1">
-          <h2 className="font-bold text-lg">{otherUser?.name || "در حال بارگذاری..."}</h2>
-          <p className="text-xs text-gray-500">@{otherUser?.username}</p>
+          <h2 className="font-bold text-lg dark:text-white">{otherUser?.name || "در حال بارگذاری..."}</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400">@{otherUser?.username}</p>
         </div>
-        <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
-          <SettingsMoreLinear size={24} className="text-gray-700" />
+        <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+          <SettingsMoreBold size={24} className="text-gray-700 dark:text-white" />
         </button>
       </div>
 
@@ -120,10 +120,10 @@ export default function ChatPage() {
       </div>
 
       {/* Input Area */}
-      <div className="px-6 py-4 border-t border-gray-200 bg-white">
+      <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
         <div className="flex items-center gap-3">
-          <button className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200">
-            <EssetionalAddBold size={20} className="text-gray-700" />
+          <button className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">
+            <EssetionalAddBold size={20} className="text-gray-700 dark:text-white" />
           </button>
           
           <div className="flex-1">
@@ -131,10 +131,14 @@ export default function ChatPage() {
               type="text"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onInput={(e) => setMessage((e.target as HTMLInputElement).value)}
               onKeyPress={handleKeyPress}
-              placeholder="پیام خود را بنویسید..."
-              className="w-full bg-gray-100 rounded-full px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"
+              placeholder="پیام خود را بنویسید... 💬"
+              className="w-full bg-gray-100 dark:bg-gray-800 rounded-full px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-700 dark:text-white"
               disabled={isSending}
+              lang="fa"
+              dir="auto"
+              autoComplete="off"
             />
           </div>
           
@@ -142,13 +146,13 @@ export default function ChatPage() {
             <button 
               onClick={handleSend}
               disabled={isSending}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-black hover:bg-gray-800 disabled:opacity-50"
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-black dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-600 disabled:opacity-50"
             >
               <ArrowArrowUpLinear size={20} className="text-white" />
             </button>
           ) : (
-            <button className="w-10 h-10 flex items-center justify-center rounded-full bg-black hover:bg-gray-800">
-              <VideoAudioImageMicrophoneLinear size={20} className="text-white" />
+            <button className="w-10 h-10 flex items-center justify-center rounded-full bg-black dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-600">
+              <VideoAudioImageMicrophoneBold size={20} className="text-white" />
             </button>
           )}
         </div>

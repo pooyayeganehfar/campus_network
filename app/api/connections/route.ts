@@ -72,42 +72,12 @@ export async function POST(request: Request) {
 
     const userId = (session.user as any).id;
 
-    // بررسی اینکه قبلاً ارتباط برقرار نشده باشه
-    const existingConnection = await prisma.connection.findUnique({
-      where: {
-        userId_connectedId: {
-          userId,
-          connectedId,
-        }
-      }
-    });
-
-    if (existingConnection) {
-      return NextResponse.json(
-        { error: "قبلاً ارتباط برقرار شده" },
-        { status: 400 }
-      );
-    }
-
-    // ایجاد ارتباط
-    const connection = await prisma.connection.create({
-      data: {
-        userId,
-        connectedId,
-      },
-      include: {
-        connected: {
-          select: {
-            id: true,
-            name: true,
-            username: true,
-            avatar: true,
-          }
-        }
-      }
-    });
-
-    return NextResponse.json(connection);
+    // این endpoint دیگر مستقیم ارتباط ایجاد نمی‌کنه
+    // باید از /api/connection-requests استفاده بشه
+    return NextResponse.json(
+      { error: "لطفاً از /api/connection-requests استفاده کنید" },
+      { status: 400 }
+    );
   } catch (error) {
     console.error("Error creating connection:", error);
     return NextResponse.json(

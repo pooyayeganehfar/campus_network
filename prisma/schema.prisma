@@ -25,10 +25,12 @@ model User {
   posts         Post[]
   comments      Comment[]
   likes         Like[]
-  connections   Connection[] @relation("UserConnections")
-  connectedBy   Connection[] @relation("ConnectedUser")
-  sentMessages     Message[] @relation("SentMessages")
-  receivedMessages Message[] @relation("ReceivedMessages")
+  connections        Connection[] @relation("UserConnections")
+  connectedBy        Connection[] @relation("ConnectedUser")
+  sentRequests       ConnectionRequest[] @relation("SentRequests")
+  receivedRequests   ConnectionRequest[] @relation("ReceivedRequests")
+  sentMessages       Message[] @relation("SentMessages")
+  receivedMessages   Message[] @relation("ReceivedMessages")
   
   @@map("users")
 }
@@ -82,6 +84,20 @@ model Connection {
   
   @@unique([userId, connectedId])
   @@map("connections")
+}
+
+model ConnectionRequest {
+  id          String   @id @default(cuid())
+  senderId    String
+  sender      User     @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId  String
+  receiver    User     @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  status      String   @default("pending") // pending, accepted, rejected
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([senderId, receiverId])
+  @@map("connection_requests")
 }
 
 model Message {

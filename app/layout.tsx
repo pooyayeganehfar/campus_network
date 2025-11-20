@@ -22,6 +22,9 @@ const vazir = localFont({
 export const metadata: Metadata = {
   title: "Campus - شبکه اجتماعی دانشگاهی",
   description: "شبکه اجتماعی مخصوص دانشگاه",
+  other: {
+    charset: "utf-8",
+  },
 };
 
 export default function RootLayout({
