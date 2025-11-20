@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowArrowLeftLinear, EssetionalAddBold, EmailsMessagesSendLinear, VideoAudioImageMicrophoneLinear, SettingsMoreLinear } from "react-icons-sax";
+import { ArrowArrowLeftLinear, EssetionalAddBold, ArrowArrowUpLinear, VideoAudioImageMicrophoneLinear, SettingsMoreLinear } from "react-icons-sax";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -144,7 +144,7 @@ export default function ChatPage() {
               disabled={isSending}
               className="w-10 h-10 flex items-center justify-center rounded-full bg-black hover:bg-gray-800 disabled:opacity-50"
             >
-              <EmailsMessagesSendLinear size={20} className="text-white" />
+              <ArrowArrowUpLinear size={20} className="text-white" />
             </button>
           ) : (
             <button className="w-10 h-10 flex items-center justify-center rounded-full bg-black hover:bg-gray-800">
