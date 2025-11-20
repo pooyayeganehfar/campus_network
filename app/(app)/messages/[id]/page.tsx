@@ -96,19 +96,19 @@ export default function ChatPage() {
             return (
               <div
                 key={msg.id}
-                className={`flex ${isMe ? "justify-end" : "justify-start"}`}
+                className={`flex ${isMe ? "justify-start" : "justify-end"}`}
               >
                 <div className="max-w-[70%]">
                   <div
                     className={`rounded-3xl px-4 py-3 shadow-sm ${
                       isMe
-                        ? "bg-black text-white rounded-br-md"
-                        : "bg-gray-100 text-gray-900 rounded-bl-md"
+                        ? "bg-black text-white rounded-tr-md"
+                        : "bg-gray-100 text-gray-900 rounded-tl-md"
                     }`}
                   >
                     <p className="text-sm">{msg.content}</p>
                   </div>
-                  <p className={`text-xs text-gray-500 mt-1 px-2 ${isMe ? "text-left" : "text-right"}`}>
+                  <p className={`text-xs text-gray-500 mt-1 px-2 ${isMe ? "text-right" : "text-left"}`}>
                     {new Date(msg.createdAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>

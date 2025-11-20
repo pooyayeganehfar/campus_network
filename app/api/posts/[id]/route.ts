@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 // حذف پست
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -15,8 +15,10 @@ export async function DELETE(
       return NextResponse.json({ error: "لطفاً وارد شوید" }, { status: 401 });
     }
 
+    const { id: postId } = await params;
+
     const post = await prisma.post.findUnique({
-      where: { id: params.id },
+      where: { id: postId },
     });
 
     if (!post) {
@@ -28,7 +30,7 @@ export async function DELETE(
     }
 
     await prisma.post.delete({
-      where: { id: params.id },
+      where: { id: postId },
     });
 
     return NextResponse.json({ message: "پست حذف شد" });

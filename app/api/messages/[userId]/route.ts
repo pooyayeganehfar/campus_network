@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 // دریافت پیام‌های یک مکالمه
 export async function GET(
   request: Request,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -15,13 +15,14 @@ export async function GET(
       return NextResponse.json({ error: "لطفاً وارد شوید" }, { status: 401 });
     }
 
+    const { userId } = await params;
     const currentUserId = (session.user as any).id;
 
     const messages = await prisma.message.findMany({
       where: {
         OR: [
-          { senderId: currentUserId, receiverId: params.userId },
-          { senderId: params.userId, receiverId: currentUserId },
+          { senderId: currentUserId, receiverId: userId },
+          { senderId: userId, receiverId: currentUserId },
         ],
       },
       include: {
@@ -41,7 +42,7 @@ export async function GET(
     // علامت‌گذاری پیام‌ها به عنوان خوانده شده
     await prisma.message.updateMany({
       where: {
-        senderId: params.userId,
+        senderId: userId,
         receiverId: currentUserId,
         read: false,
       },
