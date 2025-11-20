@@ -89,7 +89,7 @@ export async function GET(request: Request) {
     // گروه‌بندی پیام‌ها بر اساس کاربر
     const conversations = new Map();
     
-    messages.forEach((message) => {
+    messages.forEach((message: typeof messages[0]) => {
       const otherUser = message.senderId === userId ? message.receiver : message.sender;
       const key = otherUser.id;
       

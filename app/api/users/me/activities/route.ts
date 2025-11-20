@@ -60,19 +60,19 @@ export async function GET() {
 
     // ترکیب و مرتب‌سازی فعالیت‌ها
     const activities = [
-      ...recentPosts.map(post => ({
+      ...recentPosts.map((post: typeof recentPosts[0]) => ({
         id: `post-${post.id}`,
         type: 'پست گذاشت',
         content: post.content.substring(0, 50) + (post.content.length > 50 ? '...' : ''),
         createdAt: post.createdAt,
       })),
-      ...recentLikes.map(like => ({
+      ...recentLikes.map((like: typeof recentLikes[0]) => ({
         id: `like-${like.id}`,
         type: 'لایک کرد',
         content: like.post.content.substring(0, 50) + (like.post.content.length > 50 ? '...' : ''),
         createdAt: like.createdAt,
       })),
-      ...recentComments.map(comment => ({
+      ...recentComments.map((comment: typeof recentComments[0]) => ({
         id: `comment-${comment.id}`,
         type: 'کامنت گذاشت',
         content: comment.content.substring(0, 50) + (comment.content.length > 50 ? '...' : ''),
