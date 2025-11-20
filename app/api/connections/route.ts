@@ -34,7 +34,7 @@ export async function GET() {
     });
 
     // اضافه کردن وضعیت آنلاین (فعلاً رندوم - بعداً با WebSocket پیاده میشه)
-    const connectionsWithStatus = connections.map(conn => ({
+    const connectionsWithStatus = connections.map((conn: typeof connections[0]) => ({
       ...conn,
       connected: {
         ...conn.connected,
