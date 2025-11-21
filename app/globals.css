@@ -126,4 +126,18 @@
   body {
     font-family: var(--font-vazir), "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
   }
+  
+  /* جلوگیری از زوم خودکار در iOS */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+  
+  /* جلوگیری از زوم در تمام دستگاه‌ها */
+  input:focus,
+  textarea:focus,
+  select:focus {
+    font-size: 16px !important;
+  }
 }

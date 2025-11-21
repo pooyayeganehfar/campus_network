@@ -17,12 +17,12 @@ export function BottomNav() {
   const isActive = (path: string) => pathname === path;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0">
+    <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
       {/* گوشه‌های معکوس */}
-      <div className="relative h-8 bg-transparent">
+      <div className="relative h-8 bg-transparent pointer-events-none">
         {/* گوشه چپ */}
         <div 
-          className="absolute left-0 bottom-0 w-8 h-8 rotate-180"
+          className="absolute left-0 bottom-0 w-8 h-8 rotate-180 pointer-events-none"
           style={{
             background: 'radial-gradient(circle at bottom left, transparent 32px, black 32px)'
           }}
@@ -30,7 +30,7 @@ export function BottomNav() {
         
         {/* گوشه راست */}
         <div 
-          className="absolute right-0 bottom-0 w-8 h-8 rotate-180"
+          className="absolute right-0 bottom-0 w-8 h-8 rotate-180 pointer-events-none"
           style={{
             background: 'radial-gradient(circle at bottom right, transparent 32px, black 32px)'
           }}
@@ -38,7 +38,7 @@ export function BottomNav() {
       </div>
       
       {/* Navigation Bar */}
-      <nav className="bg-black pb-6 pt-4 px-6">
+      <nav className="bg-black pb-safe pt-4 px-6 pointer-events-auto" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
         <div className="flex justify-around items-center max-w-lg mx-auto">
           <Link
             href="/profile"
