@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
-import { ArrowArrowLeftLinear } from "react-icons-sax";
+import { ArrowArrowLeftLinear, VideoAudioImageGalleryBold } from "react-icons-sax";
+import { Toast } from "@/components/toast";
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function EditProfilePage() {
   const [formData, setFormData] = useState({
     name: "",
     bio: "",
+    avatar: "",
     university: "",
     major: "",
     year: "",
@@ -25,20 +27,76 @@ export default function EditProfilePage() {
   const [newInterest, setNewInterest] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info"; isOpen: boolean }>({
+    message: "",
+    type: "info",
+    isOpen: false,
+  });
 
   useEffect(() => {
     if (user) {
       setFormData({
         name: user.name || "",
         bio: user.bio || "",
+        avatar: user.avatar || "",
         university: user.university || "",
         major: user.major || "",
         year: user.year || "",
         location: user.location || "",
         interests: user.interests || [],
       });
+      setAvatarPreview(user.avatar || "");
+      setAvatarPreview(user.avatar || "");
     }
   }, [user]);
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // بررسی نوع فایل
+    if (!file.type.startsWith('image/')) {
+      setToast({ message: "لطفاً یک فایل تصویری انتخاب کنید", type: "error", isOpen: true });
+      return;
+    }
+
+    // بررسی حجم (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setToast({ message: "حجم فایل نباید بیشتر از 5 مگابایت باشد", type: "error", isOpen: true });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/upload/avatar', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Upload failed:', errorData);
+        throw new Error(errorData.error || 'خطا در آپلود');
+      }
+
+      const data = await response.json();
+      setFormData(prev => ({ ...prev, avatar: data.avatarUrl }));
+      setAvatarPreview(data.avatarUrl);
+      await mutate(); // رفرش کردن user data
+      setToast({ message: "عکس با موفقیت آپلود شد", type: "success", isOpen: true });
+    } catch (error) {
+      console.error('Upload error:', error);
+      setToast({ message: (error as Error).message || "خطا در آپلود عکس", type: "error", isOpen: true });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleAddInterest = () => {
     if (newInterest.trim() && !formData.interests.includes(newInterest.trim())) {
@@ -98,6 +156,41 @@ export default function EditProfilePage() {
             {error}
           </div>
         )}
+
+        {/* عکس پروفایل */}
+        <div>
+          <label className="block text-sm font-medium mb-3 dark:text-white">عکس پروفایل</label>
+          <div className="flex items-center gap-4">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-orange-400 to-yellow-400 flex items-center justify-center text-white text-3xl font-bold overflow-hidden">
+              {avatarPreview ? (
+                <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                user?.name?.[0] || "?"
+              )}
+            </div>
+            <div className="flex-1">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="px-6 py-3 bg-blue-500 text-white rounded-full font-medium hover:bg-blue-600 disabled:opacity-50 flex items-center gap-2"
+              >
+                <VideoAudioImageGalleryBold size={20} />
+                {isUploading ? "در حال آپلود..." : "انتخاب عکس"}
+              </button>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                حداکثر 5 مگابایت - فرمت: JPG, PNG, WEBP
+              </p>
+            </div>
+          </div>
+        </div>
 
         {/* نام */}
         <div>
@@ -249,6 +342,14 @@ export default function EditProfilePage() {
           {isLoading ? "در حال ذخیره..." : "ذخیره تغییرات"}
         </button>
       </form>
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isOpen={toast.isOpen}
+        onClose={() => setToast({ ...toast, isOpen: false })}
+      />
     </div>
   );
 }

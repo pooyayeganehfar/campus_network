@@ -20,7 +20,7 @@ const vazir = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Campus - شبکه اجتماعی دانشگاهی",
+  title: "همسو - شبکه اجتماعی دانشگاهی",
   description: "شبکه اجتماعی مخصوص دانشگاه",
   other: {
     charset: "utf-8",
@@ -34,6 +34,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl">
+    <head>
+      <meta name="apple-mobile-web-app-title" content="Hamsue" />
+    </head>
       <body className={`${vazir.variable} font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>

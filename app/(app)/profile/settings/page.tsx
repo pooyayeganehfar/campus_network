@@ -196,7 +196,7 @@ export default function SettingsPage() {
         {/* درباره */}
         <div className="text-center text-sm text-gray-500 dark:text-gray-400 pt-4">
           <p>نسخه 1.0.0</p>
-          <p className="mt-2">© 2024 Campus Network</p>
+          <p className="mt-2">© 2024 همسو</p>
         </div>
       </div>
 
