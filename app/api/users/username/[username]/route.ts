@@ -47,8 +47,6 @@ export async function GET(
     // بررسی وضعیت ارتباط
     let connectionStatus = null;
     if (currentUserId && currentUserId !== user.id) {
-      console.log('Checking connection status for:', currentUserId, 'and', user.id);
-      
       // بررسی ارتباط موجود
       const existingConnection = await prisma.connection.findFirst({
         where: {
@@ -58,8 +56,6 @@ export async function GET(
           ]
         }
       });
-
-      console.log('Existing connection:', existingConnection);
 
       if (existingConnection) {
         connectionStatus = 'connected';
@@ -73,8 +69,6 @@ export async function GET(
           }
         });
 
-        console.log('Sent request:', sentRequest);
-
         if (sentRequest) {
           connectionStatus = 'pending';
         } else {
@@ -87,8 +81,6 @@ export async function GET(
             }
           });
 
-          console.log('Received request:', receivedRequest);
-
           if (receivedRequest) {
             connectionStatus = 'received';
           } else {
@@ -97,8 +89,6 @@ export async function GET(
         }
       }
     }
-    
-    console.log('Final connection status:', connectionStatus);
 
     return NextResponse.json({
       ...user,

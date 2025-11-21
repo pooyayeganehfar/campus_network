@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { likePost } from "@/lib/api";
 import { SupportLikeQuestionHeartLinear, SupportLikeQuestionHeartBold, EmailsMessagesSmsLinear, ArrowArrowUpLinear, SettingsMoreBold, ContentEditEditBold, EssetionalTrashBold } from "react-icons-sax";
+import { ConfirmDialog } from "./confirm-dialog";
+import { Toast } from "./toast";
 
 interface PostCardProps {
   post: {
@@ -42,6 +44,12 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(post.content);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info"; isOpen: boolean }>({
+    message: "",
+    type: "info",
+    isOpen: false,
+  });
   
   const isOwner = currentUserId === post.userId;
 
@@ -128,17 +136,18 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
       if (response.ok) {
         setIsEditing(false);
         setShowMenu(false);
+        setToast({ message: "پست با موفقیت ویرایش شد", type: "success", isOpen: true });
         onPostUpdated?.();
+      } else {
+        setToast({ message: "خطا در ویرایش پست", type: "error", isOpen: true });
       }
     } catch (error) {
       console.error("خطا در ویرایش پست:", error);
-      alert("خطا در ویرایش پست");
+      setToast({ message: "خطا در ویرایش پست", type: "error", isOpen: true });
     }
   };
 
-  const handleDelete = async () => {
-    if (!confirm("آیا مطمئن هستید که می‌خواهید این پست را حذف کنید؟")) return;
-    
+  const handleDeleteConfirm = async () => {
     setIsDeleting(true);
     try {
       const response = await fetch(`/api/posts/${post.id}`, {
@@ -146,13 +155,19 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
       });
 
       if (response.ok) {
-        onPostDeleted?.();
+        setShowDeleteDialog(false);
+        setToast({ message: "پست با موفقیت حذف شد", type: "success", isOpen: true });
+        setTimeout(() => {
+          onPostDeleted?.();
+        }, 500);
       } else {
-        alert("خطا در حذف پست");
+        setShowDeleteDialog(false);
+        setToast({ message: "خطا در حذف پست", type: "error", isOpen: true });
       }
     } catch (error) {
       console.error("خطا در حذف پست:", error);
-      alert("خطا در حذف پست");
+      setShowDeleteDialog(false);
+      setToast({ message: "خطا در حذف پست", type: "error", isOpen: true });
     } finally {
       setIsDeleting(false);
     }
@@ -205,12 +220,14 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
                   ویرایش
                 </button>
                 <button
-                  onClick={handleDelete}
-                  disabled={isDeleting}
-                  className="w-full px-4 py-2 text-right text-sm hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2 text-red-500 disabled:opacity-50"
+                  onClick={() => {
+                    setShowDeleteDialog(true);
+                    setShowMenu(false);
+                  }}
+                  className="w-full px-4 py-2 text-right text-sm hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2 text-red-500"
                 >
                   <EssetionalTrashBold size={18} />
-                  {isDeleting ? "در حال حذف..." : "حذف"}
+                  حذف
                 </button>
               </div>
             )}
@@ -332,6 +349,26 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
           </form>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showDeleteDialog}
+        onClose={() => setShowDeleteDialog(false)}
+        onConfirm={handleDeleteConfirm}
+        title="حذف پست"
+        message="آیا مطمئن هستید که می‌خواهید این پست را حذف کنید؟ این عملیات قابل بازگشت نیست."
+        confirmText="حذف"
+        cancelText="انصراف"
+        isLoading={isDeleting}
+      />
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isOpen={toast.isOpen}
+        onClose={() => setToast({ ...toast, isOpen: false })}
+      />
     </div>
   );
 }

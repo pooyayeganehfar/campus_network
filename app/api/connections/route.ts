@@ -107,11 +107,13 @@ export async function DELETE(request: Request) {
 
     const userId = (session.user as any).id;
 
-    // حذف ارتباط
+    // حذف ارتباط دوطرفه
     await prisma.connection.deleteMany({
       where: {
-        userId,
-        connectedId,
+        OR: [
+          { userId, connectedId },
+          { userId: connectedId, connectedId: userId }
+        ]
       }
     });
 

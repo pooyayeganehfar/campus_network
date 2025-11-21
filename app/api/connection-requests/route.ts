@@ -119,8 +119,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // بررسی اینکه قبلاً درخواست نداده باشه
-    const existingRequest = await prisma.connectionRequest.findFirst({
+    // بررسی اینکه قبلاً درخواست pending نداده باشه
+    const existingPendingRequest = await prisma.connectionRequest.findFirst({
       where: {
         OR: [
           { senderId, receiverId, status: "pending" },
@@ -129,14 +129,24 @@ export async function POST(request: Request) {
       }
     });
 
-    if (existingRequest) {
+    if (existingPendingRequest) {
       return NextResponse.json(
         { error: "قبلاً درخواست ارسال شده" },
         { status: 400 }
       );
     }
 
-    // ایجاد درخواست
+    // حذف درخواست‌های قدیمی rejected یا accepted
+    await prisma.connectionRequest.deleteMany({
+      where: {
+        OR: [
+          { senderId, receiverId, status: { in: ["rejected", "accepted"] } },
+          { senderId: receiverId, receiverId: senderId, status: { in: ["rejected", "accepted"] } },
+        ]
+      }
+    });
+
+    // ایجاد درخواست جدید
     const connectionRequest = await prisma.connectionRequest.create({
       data: {
         senderId,

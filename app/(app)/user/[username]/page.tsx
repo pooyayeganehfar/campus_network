@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { fetcher } from "@/lib/api";
 import { ArrowArrowLeftLinear, EmailsMessagesSmsLinear, UsersUserAddBold, EssetionalMinusBold, SchoolLearningBookBold, LocationLocationBold, BuildingBuildingBold, TimeCalendar1Bold } from "react-icons-sax";
 import { PostCard } from "@/components/post-card";
+import { Toast } from "@/components/toast";
 import { useState } from "react";
 
 export default function UserProfilePage() {
@@ -26,14 +27,15 @@ export default function UserProfilePage() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"posts" | "info">("posts");
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info"; isOpen: boolean }>({
+    message: "",
+    type: "info",
+    isOpen: false,
+  });
 
   const currentUserId = (session?.user as any)?.id;
   const isOwnProfile = currentUserId === user?.id;
   const connectionStatus = user?.connectionStatus || 'none';
-
-  // Debug
-  console.log('User data:', user);
-  console.log('Connection status:', connectionStatus);
 
   const handleConnect = async () => {
     if (!currentUserId || isLoading) return;
@@ -47,14 +49,15 @@ export default function UserProfilePage() {
       });
 
       if (response.ok) {
+        setToast({ message: "درخواست ارتباط ارسال شد", type: "success", isOpen: true });
         mutateUser();
       } else {
         const data = await response.json();
-        alert(data.error || 'خطا در ارسال درخواست');
+        setToast({ message: data.error || "خطا در ارسال درخواست", type: "error", isOpen: true });
       }
     } catch (error) {
       console.error('Error sending connection request:', error);
-      alert('خطا در ارسال درخواست');
+      setToast({ message: "خطا در ارسال درخواست", type: "error", isOpen: true });
     } finally {
       setIsLoading(false);
     }
@@ -70,14 +73,15 @@ export default function UserProfilePage() {
       });
 
       if (response.ok) {
+        setToast({ message: "ارتباط قطع شد", type: "success", isOpen: true });
         mutateUser();
       } else {
         const data = await response.json();
-        alert(data.error || 'خطا در قطع ارتباط');
+        setToast({ message: data.error || "خطا در قطع ارتباط", type: "error", isOpen: true });
       }
     } catch (error) {
       console.error('Error disconnecting user:', error);
-      alert('خطا در قطع ارتباط');
+      setToast({ message: "خطا در قطع ارتباط", type: "error", isOpen: true });
     } finally {
       setIsLoading(false);
     }
@@ -103,14 +107,15 @@ export default function UserProfilePage() {
         });
 
         if (response.ok) {
+          setToast({ message: "درخواست لغو شد", type: "success", isOpen: true });
           mutateUser();
         } else {
-          alert('خطا در لغو درخواست');
+          setToast({ message: "خطا در لغو درخواست", type: "error", isOpen: true });
         }
       }
     } catch (error) {
       console.error('Error canceling request:', error);
-      alert('خطا در لغو درخواست');
+      setToast({ message: "خطا در لغو درخواست", type: "error", isOpen: true });
     } finally {
       setIsLoading(false);
     }
@@ -180,15 +185,6 @@ export default function UserProfilePage() {
             <div className="text-xs text-gray-600 dark:text-gray-400">لایک</div>
           </div>
         </div>
-
-        {/* Debug Info */}
-        {!isOwnProfile && (
-          <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-xs">
-            <p>Status: {connectionStatus}</p>
-            <p>User ID: {user?.id}</p>
-            <p>Current User ID: {currentUserId}</p>
-          </div>
-        )}
 
         {/* Action Buttons */}
         {!isOwnProfile && (
@@ -341,6 +337,14 @@ export default function UserProfilePage() {
           </div>
         )}
       </div>
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isOpen={toast.isOpen}
+        onClose={() => setToast({ ...toast, isOpen: false })}
+      />
     </div>
   );
 }

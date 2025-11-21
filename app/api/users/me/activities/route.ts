@@ -13,10 +13,10 @@ export async function GET() {
 
     const userId = (session.user as any).id;
 
-    // گرفتن آخرین پست‌ها
+    // گرفتن آخرین پست‌ها (حداکثر 5 تا)
     const recentPosts = await prisma.post.findMany({
       where: { userId },
-      take: 3,
+      take: 5,
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -25,10 +25,10 @@ export async function GET() {
       }
     });
 
-    // گرفتن آخرین لایک‌ها
+    // گرفتن آخرین لایک‌ها (حداکثر 5 تا)
     const recentLikes = await prisma.like.findMany({
       where: { userId },
-      take: 3,
+      take: 5,
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -41,10 +41,10 @@ export async function GET() {
       }
     });
 
-    // گرفتن آخرین کامنت‌ها
+    // گرفتن آخرین کامنت‌ها (حداکثر 5 تا)
     const recentComments = await prisma.comment.findMany({
       where: { userId },
-      take: 3,
+      take: 5,
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -58,7 +58,7 @@ export async function GET() {
       }
     });
 
-    // ترکیب و مرتب‌سازی فعالیت‌ها
+    // ترکیب و مرتب‌سازی فعالیت‌ها - فقط 5 تای آخر
     const activities = [
       ...recentPosts.map((post: typeof recentPosts[0]) => ({
         id: `post-${post.id}`,
@@ -79,7 +79,7 @@ export async function GET() {
         createdAt: comment.createdAt,
       })),
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 10);
+      .slice(0, 5);
 
     return NextResponse.json(activities);
   } catch (error) {

@@ -57,13 +57,8 @@ export async function PATCH(
     }
 
     if (action === "accept") {
-      // قبول درخواست - ایجاد ارتباط دوطرفه
+      // قبول درخواست - ایجاد ارتباط دوطرفه و حذف درخواست
       await prisma.$transaction([
-        // آپدیت وضعیت درخواست
-        prisma.connectionRequest.update({
-          where: { id: requestId },
-          data: { status: "accepted" },
-        }),
         // ایجاد ارتباط از طرف فرستنده به گیرنده
         prisma.connection.create({
           data: {
@@ -78,6 +73,10 @@ export async function PATCH(
             connectedId: connectionRequest.senderId,
           },
         }),
+        // حذف درخواست
+        prisma.connectionRequest.delete({
+          where: { id: requestId },
+        }),
       ]);
 
       return NextResponse.json({ 
@@ -85,10 +84,9 @@ export async function PATCH(
         status: "accepted" 
       });
     } else {
-      // رد درخواست
-      await prisma.connectionRequest.update({
+      // رد درخواست - حذف کامل درخواست
+      await prisma.connectionRequest.delete({
         where: { id: requestId },
-        data: { status: "rejected" },
       });
 
       return NextResponse.json({ 
