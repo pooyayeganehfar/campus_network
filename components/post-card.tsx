@@ -188,9 +188,14 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
     <div className="bg-gray-50 dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
       {/* Post Header */}
       <div className="flex items-center gap-3 mb-3">
-        <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-pink-400 ${post.user.avatar ? '' : 'flex items-center justify-center text-white font-bold'}`}>
+        <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-pink-400 ${post.user.avatar ? 'overflow-hidden' : 'flex items-center justify-center text-white font-bold'}`}>
           {post.user.avatar ? (
-            <img src={post.user.avatar} alt={post.user.name} className="w-full h-full rounded-full object-cover" />
+            <img 
+              src={post.user.avatar} 
+              alt={post.user.name} 
+              loading="lazy"
+              className="w-full h-full rounded-full object-cover" 
+            />
           ) : (
             post.user.name[0]
           )}
@@ -266,13 +271,40 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
           </div>
         </div>
       ) : (
-        <p className="text-sm dark:text-gray-200 mb-3">{post.content}</p>
+        <p className="text-sm dark:text-gray-200 mb-3 whitespace-pre-wrap">
+          {post.content.replace(/!\[image\]\(https?:\/\/[^\)]+\)/g, '').trim()}
+        </p>
       )}
 
-      {/* Post Image */}
-      {post.image && (
-        <div className="w-full h-48 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-500 mb-3"></div>
-      )}
+      {/* Post Images */}
+      {(() => {
+        const imageRegex = /!\[image\]\((https?:\/\/[^\)]+)\)/g;
+        const images = [...post.content.matchAll(imageRegex)].map(match => match[1]);
+        
+        if (images.length === 0) return null;
+        
+        return (
+          <div className={`mb-3 grid gap-2 ${
+            images.length === 1 ? 'grid-cols-1' :
+            images.length === 2 ? 'grid-cols-2' :
+            images.length === 3 ? 'grid-cols-2' :
+            'grid-cols-2'
+          }`}>
+            {images.slice(0, 4).map((img, idx) => (
+              <div key={idx} className={`relative ${
+                images.length === 3 && idx === 0 ? 'col-span-2' : ''
+              }`}>
+                <img 
+                  src={img} 
+                  alt="" 
+                  loading="lazy"
+                  className="w-full h-48 object-cover rounded-2xl bg-gray-200 dark:bg-gray-700"
+                />
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Post Actions */}
       <div className="flex items-center gap-6 pt-2">
@@ -309,9 +341,14 @@ export function PostCard({ post, currentUserId, onPostDeleted, onPostUpdated }: 
             ) : (
               comments.map((comment: any) => (
                 <div key={comment.id} className="flex gap-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-400 flex-shrink-0 flex items-center justify-center text-white text-xs font-bold">
+                  <div className={`w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-400 flex-shrink-0 ${comment.user.avatar ? 'overflow-hidden' : 'flex items-center justify-center text-white text-xs font-bold'}`}>
                     {comment.user.avatar ? (
-                      <img src={comment.user.avatar} alt={comment.user.name} className="w-full h-full rounded-full object-cover" />
+                      <img 
+                        src={comment.user.avatar} 
+                        alt={comment.user.name} 
+                        loading="lazy"
+                        className="w-full h-full rounded-full object-cover" 
+                      />
                     ) : (
                       comment.user.name[0]
                     )}

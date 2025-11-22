@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowArrowLeftLinear, EssetionalAddBold, ArrowArrowUpLinear, VideoAudioImageMicrophoneBold, SettingsMoreBold } from "react-icons-sax";
+import { ArrowArrowLeftLinear, EssetionalAddBold, ArrowArrowUpLinear, VideoAudioImageMicrophoneBold, SettingsMoreBold, EssetionalTrashBold } from "react-icons-sax";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -14,6 +14,7 @@ export default function ChatPage() {
   const { data: session } = useSession();
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [selectedMessage, setSelectedMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   const { data: messages, mutate } = useSWR(
@@ -65,6 +66,24 @@ export default function ChatPage() {
     }
   };
 
+  const handleDeleteMessage = async (messageId: string) => {
+    if (!confirm('آیا مطمئن هستید که می‌خواهید این پیام را حذف کنید؟')) return;
+
+    try {
+      const response = await fetch(`/api/messages/${messageId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        mutate();
+        setSelectedMessage(null);
+      }
+    } catch (error) {
+      console.error('Error deleting message:', error);
+      alert('خطا در حذف پیام');
+    }
+  };
+
   return (
     <div className="flex flex-col h-screen bg-white dark:bg-gray-900">
       {/* Header */}
@@ -96,19 +115,36 @@ export default function ChatPage() {
             return (
               <div
                 key={msg.id}
-                className={`flex ${isMe ? "justify-start" : "justify-end"}`}
+                className={`flex ${isMe ? "justify-start" : "justify-end"} group`}
               >
-                <div className="max-w-[70%]">
+                <div className="max-w-[70%] relative">
                   <div
                     className={`rounded-3xl px-4 py-3 shadow-sm ${
                       isMe
                         ? "bg-black text-white rounded-tr-md"
-                        : "bg-gray-100 text-gray-900 rounded-tl-md"
+                        : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-tl-md"
                     }`}
+                    onLongPress={() => setSelectedMessage(msg.id)}
+                    onClick={() => {
+                      if (selectedMessage === msg.id) {
+                        setSelectedMessage(null);
+                      }
+                    }}
                   >
-                    <p className="text-sm">{msg.content}</p>
+                    <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                   </div>
-                  <p className={`text-xs text-gray-500 mt-1 px-2 ${isMe ? "text-right" : "text-left"}`}>
+                  
+                  {/* دکمه حذف - فقط برای پیام‌های خودم */}
+                  {isMe && (
+                    <button
+                      onClick={() => handleDeleteMessage(msg.id)}
+                      className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 rounded-full items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hidden group-hover:flex"
+                    >
+                      <EssetionalTrashBold size={12} className="text-white" />
+                    </button>
+                  )}
+                  
+                  <p className={`text-xs text-gray-500 dark:text-gray-400 mt-1 px-2 ${isMe ? "text-right" : "text-left"}`}>
                     {new Date(msg.createdAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>

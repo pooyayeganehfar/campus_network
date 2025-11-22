@@ -1,21 +1,15 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { s3Client, BUCKET_NAME } from "@/lib/s3";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
   try {
-    console.log('Upload API called');
-    
     const session = await getServerSession(authOptions);
     
     if (!session?.user) {
       return NextResponse.json({ error: "لطفاً وارد شوید" }, { status: 401 });
     }
-
-    console.log('User authenticated:', (session.user as any).id);
 
     const formData = await request.formData();
     const file = formData.get("file") as File;
@@ -24,46 +18,41 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "فایلی انتخاب نشده" }, { status: 400 });
     }
 
-    console.log('File received:', file.name, file.type, file.size);
-
     // بررسی نوع فایل
     if (!file.type.startsWith("image/")) {
       return NextResponse.json({ error: "فقط فایل‌های تصویری مجاز هستند" }, { status: 400 });
     }
 
-    // بررسی حجم فایل (حداکثر 5MB)
+    // بررسی حجم فایل (حداکثر 5MB برای ImgBB)
     if (file.size > 5 * 1024 * 1024) {
       return NextResponse.json({ error: "حجم فایل نباید بیشتر از 5 مگابایت باشد" }, { status: 400 });
     }
 
     const userId = (session.user as any).id;
-    const fileExtension = file.name.split(".").pop();
-    const fileName = `avatars/${userId}-${Date.now()}.${fileExtension}`;
 
-    console.log('Uploading to:', fileName);
-
-    // تبدیل فایل به Buffer
+    // تبدیل به Base64 برای ImgBB
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    const base64 = buffer.toString('base64');
 
-    console.log('Buffer created, size:', buffer.length);
+    // آپلود به ImgBB
+    const imgbbFormData = new FormData();
+    imgbbFormData.append('image', base64);
+    
+    const imgbbResponse = await fetch(
+      `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
+      {
+        method: 'POST',
+        body: imgbbFormData,
+      }
+    );
 
-    // آپلود به Liara Object Storage
-    const command = new PutObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: fileName,
-      Body: buffer,
-      ContentType: file.type,
-      ACL: "public-read", // عمومی کردن فایل
-    });
+    if (!imgbbResponse.ok) {
+      throw new Error('خطا در آپلود به ImgBB');
+    }
 
-    console.log('Sending to S3...');
-    await s3Client.send(command);
-    console.log('Upload successful!');
-
-    // URL عکس
-    const avatarUrl = `${process.env.LIARA_ENDPOINT}/${BUCKET_NAME}/${fileName}`;
-    console.log('Avatar URL:', avatarUrl);
+    const imgbbData = await imgbbResponse.json();
+    const avatarUrl = imgbbData.data.url;
 
     // آپدیت avatar در دیتابیس
     await prisma.user.update({
@@ -71,17 +60,14 @@ export async function POST(request: Request) {
       data: { avatar: avatarUrl },
     });
 
-    console.log('Database updated');
-
     return NextResponse.json({
       message: "عکس پروفایل با موفقیت آپلود شد",
       avatarUrl,
     });
   } catch (error) {
     console.error("Error uploading avatar:", error);
-    console.error("Error details:", JSON.stringify(error, null, 2));
     return NextResponse.json(
-      { error: "خطا در آپلود عکس: " + (error as Error).message },
+      { error: "خطا در آپلود عکس" },
       { status: 500 }
     );
   }

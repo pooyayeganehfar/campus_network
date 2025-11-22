@@ -2,11 +2,6 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
-const LIARA_ENDPOINT = "https://storage.iran.liara.space";
-const LIARA_BUCKET = "hamsue";
-const LIARA_ACCESS_KEY = "nc8ti371p7aq7lak";
-const LIARA_SECRET_KEY = "e03bc029-4c39-410d-aaf1-6acf65495f09";
-
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -23,8 +18,7 @@ export async function POST(request: Request) {
     }
 
     // بررسی نوع فایل
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
+    if (!file.type.startsWith('image/')) {
       return NextResponse.json(
         { error: "فقط فایل‌های تصویری مجاز هستند" },
         { status: 400 }
@@ -39,43 +33,33 @@ export async function POST(request: Request) {
       );
     }
 
-    // ساخت نام یونیک
-    const timestamp = Date.now();
-    const randomString = Math.random().toString(36).substring(7);
-    const extension = file.name.split('.').pop();
-    const fileName = `avatars/${timestamp}-${randomString}.${extension}`;
-
-    // تبدیل File به Buffer
+    // تبدیل به Base64 برای ImgBB
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    const base64 = buffer.toString('base64');
 
-    // آپلود به Liara با S3-compatible API
-    const url = `${LIARA_ENDPOINT}/${LIARA_BUCKET}/${fileName}`;
+    // آپلود به ImgBB
+    const imgbbFormData = new FormData();
+    imgbbFormData.append('image', base64);
     
-    const uploadResponse = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': file.type,
-        'x-amz-acl': 'public-read',
-        'Authorization': `AWS ${LIARA_ACCESS_KEY}:${LIARA_SECRET_KEY}`,
-      },
-      body: buffer,
-    });
+    const imgbbResponse = await fetch(
+      `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
+      {
+        method: 'POST',
+        body: imgbbFormData,
+      }
+    );
 
-    if (!uploadResponse.ok) {
-      console.error('Liara upload failed:', await uploadResponse.text());
-      return NextResponse.json(
-        { error: "خطا در آپلود به سرور" },
-        { status: 500 }
-      );
+    if (!imgbbResponse.ok) {
+      throw new Error('خطا در آپلود به ImgBB');
     }
 
-    // URL عمومی فایل
-    const fileUrl = `${LIARA_ENDPOINT}/${LIARA_BUCKET}/${fileName}`;
+    const imgbbData = await imgbbResponse.json();
+    const imageUrl = imgbbData.data.url;
 
     return NextResponse.json({
-      url: fileUrl,
-      fileName,
+      url: imageUrl,
+      fileName: imgbbData.data.title,
     });
   } catch (error) {
     console.error("Upload error:", error);
