@@ -70,7 +70,7 @@ export default function ChatPage() {
     if (!confirm('آیا مطمئن هستید که می‌خواهید این پیام را حذف کنید؟')) return;
 
     try {
-      const response = await fetch(`/api/messages/${messageId}`, {
+      const response = await fetch(`/api/messages/delete/${messageId}`, {
         method: 'DELETE',
       });
 
@@ -112,6 +112,21 @@ export default function ChatPage() {
         ) : (
           messages.map((msg: any) => {
             const isMe = msg.senderId === currentUserId;
+            let touchTimer: NodeJS.Timeout;
+            
+            const handleTouchStart = () => {
+              if (!isMe) return;
+              touchTimer = setTimeout(() => {
+                if (confirm('آیا می‌خواهید این پیام را حذف کنید?')) {
+                  handleDeleteMessage(msg.id);
+                }
+              }, 500); // 500ms long press
+            };
+            
+            const handleTouchEnd = () => {
+              clearTimeout(touchTimer);
+            };
+            
             return (
               <div
                 key={msg.id}
@@ -124,21 +139,19 @@ export default function ChatPage() {
                         ? "bg-black text-white rounded-tr-md"
                         : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-tl-md"
                     }`}
-                    onLongPress={() => setSelectedMessage(msg.id)}
-                    onClick={() => {
-                      if (selectedMessage === msg.id) {
-                        setSelectedMessage(null);
-                      }
-                    }}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    onTouchMove={handleTouchEnd}
                   >
                     <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                   </div>
                   
-                  {/* دکمه حذف - فقط برای پیام‌های خودم */}
+                  {/* دکمه حذف - فقط برای دسکتاپ */}
                   {isMe && (
                     <button
                       onClick={() => handleDeleteMessage(msg.id)}
-                      className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 rounded-full items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hidden group-hover:flex"
+                      className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 rounded-full items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+                      title="حذف پیام"
                     >
                       <EssetionalTrashBold size={12} className="text-white" />
                     </button>
