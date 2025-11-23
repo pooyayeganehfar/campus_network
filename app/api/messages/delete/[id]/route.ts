@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -14,8 +14,8 @@ export async function DELETE(
       return NextResponse.json({ error: "لطفاً وارد شوید" }, { status: 401 });
     }
 
+    const { id: messageId } = await params;
     const userId = (session.user as any).id;
-    const messageId = params.id;
 
     // بررسی که پیام متعلق به کاربر فعلی باشه
     const message = await prisma.message.findUnique({
