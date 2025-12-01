@@ -10,11 +10,18 @@ import {
   UsersUserBold,
 } from "react-icons-sax";
 import { usePathname } from "next/navigation";
+import useSWR from "swr";
+import { fetcher } from "@/lib/api";
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { data: connectionRequests } = useSWR('/api/connection-requests', fetcher, { refreshInterval: 10000 });
+  const { data: conversations } = useSWR('/api/messages', fetcher, { refreshInterval: 10000 });
 
   const isActive = (path: string) => pathname === path;
+  
+  const pendingRequestsCount = connectionRequests?.filter((req: any) => req.status === 'PENDING').length || 0;
+  const unreadMessagesCount = conversations?.reduce((sum: number, conv: any) => sum + (conv.unreadCount || 0), 0) || 0;
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
@@ -51,7 +58,9 @@ export function BottomNav() {
             ) : (
               <UsersUserLinear size={24} className="text-white" />
             )}
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-black"></span>
+            {pendingRequestsCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-black"></span>
+            )}
           </Link>
 
           <Link
@@ -69,7 +78,7 @@ export function BottomNav() {
 
           <Link
             href="/messages"
-            className={`flex items-center justify-center w-12 h-12 rounded-full transition-colors ${
+            className={`relative flex items-center justify-center w-12 h-12 rounded-full transition-colors ${
               isActive("/messages") ? "bg-white" : "bg-zinc-800"
             }`}
           >
@@ -77,6 +86,9 @@ export function BottomNav() {
               <EmailsMessagesSmsBold size={24} className="text-black" />
             ) : (
               <EmailsMessagesSmsLinear size={24} className="text-white" />
+            )}
+            {unreadMessagesCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-black"></span>
             )}
           </Link>
         </div>

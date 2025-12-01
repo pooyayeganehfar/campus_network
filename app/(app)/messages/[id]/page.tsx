@@ -2,19 +2,26 @@
 
 import { ArrowArrowLeftLinear, EssetionalAddBold, ArrowArrowUpLinear, VideoAudioImageMicrophoneBold, SettingsMoreBold, EssetionalTrashBold } from "react-icons-sax";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 export default function ChatPage() {
   const params = useParams();
+  const router = useRouter();
   const receiverId = params.id as string;
   const { data: session } = useSession();
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<string | null>(null);
+  const [showMenu, setShowMenu] = useState(false);
+  const [showDeleteChatDialog, setShowDeleteChatDialog] = useState(false);
+  const [showDeleteMessageDialog, setShowDeleteMessageDialog] = useState(false);
+  const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   const { data: messages, mutate } = useSWR(
@@ -67,10 +74,15 @@ export default function ChatPage() {
   };
 
   const handleDeleteMessage = async (messageId: string) => {
-    if (!confirm('آیا مطمئن هستید که می‌خواهید این پیام را حذف کنید؟')) return;
+    setMessageToDelete(messageId);
+    setShowDeleteMessageDialog(true);
+  };
+
+  const confirmDeleteMessage = async () => {
+    if (!messageToDelete) return;
 
     try {
-      const response = await fetch(`/api/messages/delete/${messageId}`, {
+      const response = await fetch(`/api/messages/delete/${messageToDelete}`, {
         method: 'DELETE',
       });
 
@@ -80,7 +92,32 @@ export default function ChatPage() {
       }
     } catch (error) {
       console.error('Error deleting message:', error);
-      alert('خطا در حذف پیام');
+    } finally {
+      setShowDeleteMessageDialog(false);
+      setMessageToDelete(null);
+    }
+  };
+
+  const handleDeleteChat = async () => {
+    setIsDeleting(true);
+    try {
+      // حذف تمام پیام‌های من در این گفتگو
+      const myMessages = messages?.filter((msg: any) => msg.senderId === currentUserId) || [];
+      
+      for (const msg of myMessages) {
+        await fetch(`/api/messages/delete/${msg.id}`, {
+          method: 'DELETE',
+        });
+      }
+      
+      setShowMenu(false);
+      setShowDeleteChatDialog(false);
+      // بازگشت به لیست پیام‌ها
+      router.push('/messages');
+    } catch (error) {
+      console.error('Error deleting chat:', error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -98,9 +135,35 @@ export default function ChatPage() {
           <h2 className="font-bold text-lg dark:text-white">{otherUser?.name || "در حال بارگذاری..."}</h2>
           <p className="text-xs text-gray-500 dark:text-gray-400">@{otherUser?.username}</p>
         </div>
-        <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
-          <SettingsMoreBold size={24} className="text-gray-700 dark:text-white" />
-        </button>
+        <div className="relative">
+          <button 
+            onClick={() => setShowMenu(!showMenu)}
+            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            <SettingsMoreBold size={24} className="text-gray-700 dark:text-white" />
+          </button>
+          
+          {showMenu && (
+            <>
+              <div 
+                className="fixed inset-0 z-40" 
+                onClick={() => setShowMenu(false)}
+              />
+              <div className="absolute left-0 top-12 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 min-w-[200px] z-50">
+                <button
+                  onClick={() => {
+                    setShowDeleteChatDialog(true);
+                    setShowMenu(false);
+                  }}
+                  className="w-full px-4 py-3 text-right text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 text-red-500"
+                >
+                  <EssetionalTrashBold size={18} />
+                  حذف چت
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Messages Area */}
@@ -206,6 +269,32 @@ export default function ChatPage() {
           )}
         </div>
       </div>
+
+      {/* Delete Chat Dialog */}
+      <ConfirmDialog
+        isOpen={showDeleteChatDialog}
+        onClose={() => setShowDeleteChatDialog(false)}
+        onConfirm={handleDeleteChat}
+        title="حذف چت"
+        message="آیا مطمئن هستید که می‌خواهید این گفتگو را حذف کنید؟ تمام پیام‌های شما حذف خواهند شد."
+        confirmText="حذف"
+        cancelText="انصراف"
+        isLoading={isDeleting}
+      />
+
+      {/* Delete Message Dialog */}
+      <ConfirmDialog
+        isOpen={showDeleteMessageDialog}
+        onClose={() => {
+          setShowDeleteMessageDialog(false);
+          setMessageToDelete(null);
+        }}
+        onConfirm={confirmDeleteMessage}
+        title="حذف پیام"
+        message="آیا مطمئن هستید که می‌خواهید این پیام را حذف کنید؟"
+        confirmText="حذف"
+        cancelText="انصراف"
+      />
     </div>
   );
 }
